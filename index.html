@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emerald Ranch Worker Shift Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap" rel="stylesheet">
+    <style>
+        /* Western Newspaper Theme */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #d4a574 0%, #c19a6b 100%);
+            font-family: 'Special Elite', cursive;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .newspaper-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #f4e8d0;
+            border: 8px solid #5d4037;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            position: relative;
+        }
+
+        .newspaper-header {
+            text-align: center;
+            border-bottom: 4px double #5d4037;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .horseshoe-left, .horseshoe-right {
+            position: absolute;
+            font-size: 48px;
+            top: 10px;
+        }
+
+        .horseshoe-left { left: 20px; }
+        .horseshoe-right { right: 20px; }
+
+        .main-title {
+            font-family: 'Rye', cursive;
+            font-size: 64px;
+            color: #3e2723;
+            text-shadow: 3px 3px 0px #8d6e63;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-family: 'Rye', cursive;
+            font-size: 32px;
+            color: #5d4037;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        .date-line {
+            font-size: 16px;
+            color: #6d4c41;
+            font-style: italic;
+        }
+
+        .worker-section {
+            background: rgba(139, 90, 43, 0.1);
+            border: 3px solid #8d6e63;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .worker-label {
+            font-size: 20px;
+            color: #3e2723;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .worker-input {
+            font-family: 'Special Elite', cursive;
+            font-size: 18px;
+            padding: 12px 20px;
+            border: 2px solid #5d4037;
+            background: #fff9e6;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .tracking-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-family: 'Rye', cursive;
+            font-size: 28px;
+            color: #3e2723;
+            text-align: center;
+            margin-bottom: 25px;
+            text-decoration: underline;
+        }
+
+        .animals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .animal-card {
+            background: #fff9e6;
+            border: 3px solid #8d6e63;
+            padding: 20px;
+            box-shadow: 4px 4px 0px rgba(93, 64, 55, 0.3);
+        }
+
+        .animal-header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #8d6e63;
+        }
+
+        .animal-icon {
+            font-size: 36px;
+            margin-bottom: 5px;
+        }
+
+        .animal-name {
+            font-family: 'Rye', cursive;
+            font-size: 22px;
+            color: #3e2723;
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .task-label {
+            font-size: 16px;
+            color: #4e342e;
+            cursor: pointer;
+        }
+
+        .button-section {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .generate-btn {
+            font-family: 'Rye', cursive;
+            font-size: 24px;
+            padding: 20px 40px;
+            background: linear-gradient(to bottom, #8b5a2b 0%, #6d4c41 100%);
+            color: #f4e8d0;
+            border: 4px solid #3e2723;
+            cursor: pointer;
+            box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.3);
+        }
+
+        .generate-btn:hover {
+            background: linear-gradient(to bottom, #a0692f 0%, #7d5a4f 100%);
+        }
+
+        .newspaper-footer {
+            text-align: center;
+            border-top: 4px double #5d4037;
+            padding-top: 20px;
+            margin-top: 30px;
+            font-style: italic;
+            color: #6d4c41;
+        }
+
+        /* Report Display */
+        #reportDisplay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            overflow: auto;
+            padding: 20px;
+        }
+
+        #reportDisplay.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .report-content {
+            background: white;
+            padding: 20px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .report-canvas {
+            max-width: 100%;
+            border: 4px solid #5d4037;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .report-buttons {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .report-buttons button {
+            font-family: 'Special Elite', cursive;
+            padding: 15px 30px;
+            margin: 0 10px;
+            font-size: 18px;
+            cursor: pointer;
+            border: 3px solid #5d4037;
+        }
+
+        .download-btn-report {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .close-btn-report {
+            background: #8b5a2b;
+            color: #f4e8d0;
+        }
+    </style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+    <div class="newspaper-container">
+        <div class="newspaper-header">
+            <div class="horseshoe-left">🐴</div>
+            <div class="title-section">
+                <h1 class="main-title">EMERALD RANCH</h1>
+                <h2 class="subtitle">Worker Shift Report</h2>
+                <div class="date-line" id="currentDate"></div>
+            </div>
+            <div class="horseshoe-right">🐴</div>
+        </div>
+
+        <div class="worker-section">
+            <label for="workerName" class="worker-label">Ranch Hand Name:</label>
+            <input type="text" id="workerName" class="worker-input" placeholder="Enter your name, partner...">
+        </div>
+
+        <div class="tracking-section">
+            <h3 class="section-title">Daily Animal Care Log</h3>
+            <div class="animals-grid" id="animalsGrid"></div>
+        </div>
+
+        <div class="button-section">
+            <button id="generateReport" class="generate-btn">
+                📋 Generate Shift Report 📋
+            </button>
+        </div>
+
+        <div class="newspaper-footer">
+            <p>~ Keepin' the ranch runnin' smooth since 1899 ~</p>
+        </div>
+    </div>
+
+    <div id="reportDisplay">
+        <div class="report-content">
+            <canvas id="reportCanvas" class="report-canvas"></canvas>
+            <div class="report-buttons">
+                <button class="download-btn-report" onclick="downloadReport()">💾 Download Image</button>
+                <button class="close-btn-report" onclick="closeReport()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const animals = [
+            { name: 'Sheep', icon: '🐑', id: 'sheep' },
+            { name: 'Goats', icon: '🐐', id: 'goats' },
+            { name: 'Pigs', icon: '🐷', id: 'pigs' },
+            { name: 'Horses', icon: '🐴', id: 'horses' },
+            { name: 'Cows', icon: '🐄', id: 'cows' },
+            { name: 'Bulls', icon: '🐂', id: 'bulls' },
+            { name: 'Chickens', icon: '🐔', id: 'chickens' }
+        ];
+
+        const tasks = [
+            { id: 'fed', label: 'Fed and Watered Daily' },
+            { id: 'stats', label: 'Stats Checked' },
+            { id: 'produce', label: 'Produce Taken' },
+            { id: 'cuddled', label: 'Cuddled' },
+            { id: 'poop', label: 'Poop Picked Up' },
+            { id: 'walked', label: 'Walked' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateElement = document.getElementById('currentDate');
+            const today = new Date();
+            dateElement.textContent = today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            generateAnimalCards();
+            loadData();
+            
+            document.getElementById('workerName').addEventListener('input', saveData);
+            document.getElementById('generateReport').addEventListener('click', generateReport);
+        });
+
+        function generateAnimalCards() {
+            const grid = document.getElementById('animalsGrid');
+            
+            animals.forEach(animal => {
+                const card = document.createElement('div');
+                card.className = 'animal-card';
+                
+                let tasksHTML = '';
+                tasks.forEach(task => {
+                    const checkboxId = `${animal.id}-${task.id}`;
+                    tasksHTML += `
+                        <li class="task-item">
+                            <input type="checkbox" 
+                                   id="${checkboxId}" 
+                                   class="task-checkbox" 
+                                   data-animal="${animal.id}" 
+                                   data-task="${task.id}"
+                                   onchange="saveData()">
+                            <label for="${checkboxId}" class="task-label">${task.label}</label>
+                        </li>
+                    `;
+                });
+                
+                card.innerHTML = `
+                    <div class="animal-header">
+                        <div class="animal-icon">${animal.icon}</div>
+                        <h4 class="animal-name">${animal.name}</h4>
+                    </div>
+                    <ul class="task-list">
+                        ${tasksHTML}
+                    </ul>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function saveData() {
+            const data = {
+                workerName: document.getElementById('workerName').value,
+                tasks: {}
+            };
+            
+            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                const key = `${checkbox.dataset.animal}-${checkbox.dataset.task}`;
+                data.tasks[key] = checkbox.checked;
+            });
+            
+            localStorage.setItem('ranchShiftData', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const savedData = localStorage.getItem('ranchShiftData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                
+                if (data.workerName) {
+                    document.getElementById('workerName').value = data.workerName;
+                }
+                
+                if (data.tasks) {
+                    Object.keys(data.tasks).forEach(key => {
+                        const [animalId, taskId] = key.split('-');
+                        const checkbox = document.querySelector(`[data-animal="${animalId}"][data-task="${taskId}"]`);
+                        if (checkbox) {
+                            checkbox.checked = data.tasks[key];
+                        }
+                    });
+                }
+            }
+        }
+
+        function generateReport() {
+            const workerName = document.getElementById('workerName').value || 'Unknown Ranch Hand';
+            const date = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            const canvas = document.getElementById('reportCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 800;
+            canvas.height = 1200;
+            
+            // Background
+            ctx.fillStyle = '#f4e8d0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Border
+            ctx.strokeStyle = '#5d4037';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(0, 0, canvas.width, canvas.height);
+            
+            // Title
+            ctx.fillStyle = '#3e2723';
+            ctx.font = 'bold 48px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('EMERALD RANCH', canvas.width / 2, 60);
+            
+            ctx.font = 'bold 28px Arial';
+            ctx.fillText('Worker Shift Report', canvas.width / 2, 100);
+            
+            // Worker info
+            ctx.font = '20px Arial';
+            ctx.fillText(`Ranch Hand: ${workerName}`, canvas.width / 2, 150);
+            ctx.fillText(`Date: ${date}`, canvas.width / 2, 180);
+            
+            // Animals
+            let y = 230;
+            const col1X = 100;
+            const col2X = 450;
+            let currentX = col1X;
+            let col = 0;
+            
+            animals.forEach((animal, index) => {
+                if (col === 2) {
+                    col = 0;
+                    currentX = col1X;
+                    y += 150;
+                }
+                
+                // Animal title
+                ctx.font = 'bold 22px Arial';
+                ctx.fillStyle = '#3e2723';
+                ctx.textAlign = 'left';
+                ctx.fillText(`${animal.icon} ${animal.name}`, currentX, y);
+                
+                // Tasks
+                ctx.font = '14px Arial';
+                let taskY = y + 25;
+                
+                tasks.forEach(task => {
+                    const checkbox = document.querySelector(`[data-animal="${animal.id}"][data-task="${task.id}"]`);
+                    const checked = checkbox ? checkbox.checked : false;
+                    const symbol = checked ? '✓' : '✗';
+                    ctx.fillStyle = checked ? '#2e7d32' : '#c62828';
+                    ctx.fillText(`${symbol} ${task.label}`, currentX, taskY);
+                    taskY += 20;
+                });
+                
+                currentX = col2X;
+                col++;
+            });
+            
+            // Footer
+            ctx.fillStyle = '#6d4c41';
+            ctx.font = 'italic 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('~ Keepin\' the ranch runnin\' smooth since 1899 ~', canvas.width / 2, canvas.height - 30);
+            
+            document.getElementById('reportDisplay').classList.add('active');
+        }
+
+        function downloadReport() {
+            const canvas = document.getElementById('reportCanvas');
+            const link = document.createElement('a');
+            link.download = `Emerald_Ranch_Report_${new Date().toISOString().split('T')[0]}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function closeReport() {
+            document.getElementById('reportDisplay').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
